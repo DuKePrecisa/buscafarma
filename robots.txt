@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://buscafarma.dukeprecisa.com.br/sitemap.xml
