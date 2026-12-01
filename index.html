@@ -22,7 +22,7 @@
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <link id="pwa-manifest" rel="manifest" href="" />
 
- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
 
   <style>
     :root {
@@ -31,6 +31,7 @@
       --emerald: #059669;
       --emerald-bright: #10b981;
       --emerald-bg: #ecfdf5;
+      --drogasil-red: #c8102e;
       --bg: #f4f7fb;
       --surface: #ffffff;
       --text: #0f172a;
@@ -166,7 +167,7 @@
       color: #cbd5e1;
       font-size: 0.96rem;
       margin-bottom: 20px;
-      max-width: 680px;
+      max-width: 700px;
     }
     .search-box {
       position: relative;
@@ -318,12 +319,21 @@
       margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 8px;
     }
+    .sources-badge {
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
     .med-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
       gap: 18px;
       margin-bottom: 32px;
     }
@@ -389,7 +399,7 @@
       border: 1px solid #e2e8f0;
       border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .pmc-line {
       font-size: 0.76rem;
@@ -407,6 +417,11 @@
       color: var(--muted);
       margin-top: 2px;
     }
+    .card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
     .btn-compare {
       width: 100%;
       padding: 10px 14px;
@@ -419,6 +434,23 @@
       cursor: pointer;
     }
     .btn-compare:hover { background: var(--emerald); }
+
+    .btn-drogasil-ean {
+      width: 100%;
+      padding: 7px 10px;
+      background: #fff5f6;
+      color: var(--drogasil-red);
+      border: 1px solid #fecdd3;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-align: center;
+      display: inline-block;
+      transition: background 0.15s ease;
+    }
+    .btn-drogasil-ean:hover {
+      background: #ffe4e6;
+    }
 
     /* Card Nativo In-Feed AdSense */
     .infeed-ad-card {
@@ -581,6 +613,38 @@
     }
     .btn-store:hover { background: #047857; }
 
+    .direct-check-box {
+      margin-top: 16px;
+      padding: 14px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .direct-check-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-direct-pill {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+    }
+    .btn-direct-pill.drogasil {
+      border-color: #fecdd3;
+      background: #fff5f6;
+      color: var(--drogasil-red);
+    }
+
     .btn-action {
       background: var(--navy);
       color: #fff;
@@ -727,7 +791,10 @@
     </div>
 
     <div class="results-meta">
-      <span id="resultsCount">Carregando ofertas...</span>
+      <div>
+        <span id="resultsCount">Carregando ofertas...</span>
+        <span id="activeSourcesBadge" class="sources-badge" style="margin-left:8px; display:none;"></span>
+      </div>
       <span>Referência ICMS: <strong id="icmsLabel">18%</strong></span>
     </div>
 
@@ -837,9 +904,9 @@
         ean: "7896422505413",
         pmcBase18: 16.90,
         ofertas: [
-          { farmacia: "Drogasil", preco: 8.49, entrega: "Retire em 1h ou Frete Grátis", url: "https://www.drogasil.com.br/search?w=dipirona+1g" },
+          { farmacia: "Drogasil", preco: 8.49, entrega: "Retire em 1h ou Frete Grátis", url: "https://www.drogasil.com.br/search?w=7896422505413" },
           { farmacia: "Pague Menos", preco: 8.99, entrega: "Entrega Rápida", url: "https://www.paguemenos.com.br/dipirona" },
-          { farmacia: "Droga Raia", preco: 9.29, entrega: "Retire na Loja", url: "https://www.drogaraia.com.br/search?w=dipirona+1g" }
+          { farmacia: "Droga Raia", preco: 9.29, entrega: "Retire na Loja", url: "https://www.drogaraia.com.br/search?w=7896422505413" }
         ]
       }
     ];
@@ -851,6 +918,18 @@
 
     function formatBRL(val) {
       return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getDrogasilSearchUrl(med) {
+      const temEanValido = med.ean && /^\d{8,14}$/.test(String(med.ean).trim());
+      const termo = temEanValido ? String(med.ean).trim() : med.nome;
+      return `https://www.drogasil.com.br/search?w=${encodeURIComponent(termo)}`;
+    }
+
+    function getDrogaRaiaSearchUrl(med) {
+      const temEanValido = med.ean && /^\d{8,14}$/.test(String(med.ean).trim());
+      const termo = temEanValido ? String(med.ean).trim() : med.nome;
+      return `https://www.drogaraia.com.br/search?w=${encodeURIComponent(termo)}`;
     }
 
     function getIcmsMultiplier() {
@@ -882,6 +961,7 @@
       const loadingBar = document.getElementById('loadingBar');
       const loadingText = document.getElementById('loadingText');
       const searchBtn = document.getElementById('searchBtn');
+      const sourcesBadge = document.getElementById('activeSourcesBadge');
 
       loadingText.textContent = `Buscando "${termo}" nas farmácias online...`;
       loadingBar.classList.add('show');
@@ -894,11 +974,22 @@
 
         if (data && data.ok && Array.isArray(data.resultados) && data.resultados.length > 0) {
           MEDICAMENTOS = data.resultados;
+          if (data.fontes) {
+            const ativas = Object.entries(data.fontes)
+              .filter(([, info]) => (info.encontrados || 0) > 0)
+              .map(([nome]) => nome);
+            if (ativas.length > 0) {
+              sourcesBadge.textContent = `Redes consultadas: ${ativas.join(' • ')}`;
+              sourcesBadge.style.display = 'inline-block';
+            }
+          }
         } else {
           MEDICAMENTOS = [];
+          sourcesBadge.style.display = 'none';
         }
       } catch (err) {
         console.warn("Erro ao consultar Worker:", err);
+        sourcesBadge.style.display = 'none';
         if (!navigator.onLine) {
           MEDICAMENTOS = FALLBACK_MEDICAMENTOS;
         } else {
@@ -955,7 +1046,7 @@
               <a href="https://www.drogaraia.com.br/search?w=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Droga Raia ↗</a>
               <a href="https://www.paguemenos.com.br/${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Pague Menos ↗</a>
               <a href="https://www.drogariasaopaulo.com.br/${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Drogaria São Paulo ↗</a>
-              <a href="https://www.panvel.com/panvel/buscarProduto.do?termoPesquisa=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Panvel ↗</a>
+              <a href="https://www.drogariavenancio.com.br/busca?q=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Venancio ↗</a>
             </div>
           </div>`;
         return;
@@ -965,6 +1056,9 @@
       list.forEach((med, idx) => {
         const badgeClass = med.categoria === 'Genérico' ? 'type-generico' : (med.categoria === 'Referência' ? 'type-referencia' : 'type-similar');
         const safeId = encodeURIComponent(String(med.id));
+        const drogasilUrl = getDrogasilSearchUrl(med);
+        const jaTemDrogasil = med.ofertasAjustadas.some(o => o.farmacia.toLowerCase().includes('drogasil'));
+
         html += `
           <article class="med-card">
             <div>
@@ -982,7 +1076,10 @@
                 <div class="best-price">${formatBRL(med.menorPreco)}</div>
                 <div class="store-count">Menor preço na <strong>${med.ofertasAjustadas[0].farmacia}</strong> (${med.ofertasAjustadas.length} ${med.ofertasAjustadas.length === 1 ? 'oferta' : 'ofertas'})</div>
               </div>
-              <button type="button" class="btn-compare" onclick="openCompareModal('${safeId}')">Comparar ${med.ofertasAjustadas.length} ${med.ofertasAjustadas.length === 1 ? 'oferta' : 'ofertas'} →</button>
+              <div class="card-actions">
+                <button type="button" class="btn-compare" onclick="openCompareModal('${safeId}')">Comparar ${med.ofertasAjustadas.length} ${med.ofertasAjustadas.length === 1 ? 'oferta' : 'ofertas'} →</button>
+                ${!jaTemDrogasil ? `<a href="${drogasilUrl}" target="_blank" rel="noopener nofollow" class="btn-drogasil-ean" title="Abrir este código de barras direto na Drogasil">Ver preço na Drogasil (EAN) ↗</a>` : ''}
+              </div>
             </div>
           </article>
         `;
@@ -1031,7 +1128,10 @@
       const box = document.getElementById('compareTabContent');
 
       if (tab === 'offers') {
-        box.innerHTML = selectedMed.ofertasAjustadas.map((of, i) => {
+        const drogasilUrl = getDrogasilSearchUrl(selectedMed);
+        const raiaUrl = getDrogaRaiaSearchUrl(selectedMed);
+
+        const ofertasHtml = selectedMed.ofertasAjustadas.map((of, i) => {
           const eco = Math.max(0, selectedMed.pmc - of.precoFinal);
           return `
             <div class="offer-row ${i === 0 ? 'best' : ''}">
@@ -1046,6 +1146,21 @@
             </div>
           `;
         }).join('');
+
+        const consultaDiretaHtml = `
+          <div class="direct-check-box">
+            <div>
+              <strong style="font-size:0.88rem; color:var(--navy);">Conferir disponibilidade na sua região:</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">Abre o produto exato por código de barras (EAN)</div>
+            </div>
+            <div class="direct-check-links">
+              <a href="${drogasilUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill drogasil">Drogasil ↗</a>
+              <a href="${raiaUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill">Droga Raia ↗</a>
+            </div>
+          </div>
+        `;
+
+        box.innerHTML = ofertasHtml + consultaDiretaHtml;
       } else {
         const mult = getIcmsMultiplier();
         const equivs = MEDICAMENTOS.filter(m =>
@@ -1083,7 +1198,7 @@
       }
     }
 
-    // Ícones e PWA Autônomo
+    // Ícones e PWA Manifest
     function generateAppIconDataUrl(size) {
       const canvas = document.createElement('canvas');
       canvas.width = size;
@@ -1139,20 +1254,6 @@
       };
       const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
       document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        const swCode = `const CACHE_NAME = 'buscafarma-v2';
-const ASSETS = ['/', '/index.html'];
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
-  self.skipWaiting();
-});
-self.addEventListener('fetch', e => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-});`;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-      }
     })();
 
     let deferredPrompt = null;
@@ -1175,7 +1276,7 @@ self.addEventListener('fetch', e => {
       privacidade: {
         title: 'Política de Privacidade — BuscaFarma',
         body: `
-          <p><strong>Última atualização:</strong> Novembro de 2026</p>
+          <p><strong>Última atualização:</strong> Dezembro de 2026</p>
           <h4>1. Dados e Privacidade (LGPD)</h4>
           <p>O <strong>BuscaFarma</strong> (buscafarma.dukeprecisa.com.br) respeita a privacidade dos usuários em conformidade com a Lei nº 13.709/2018 (LGPD). Não exigimos cadastro nem armazenamos dados pessoais ou receitas médicas.</p>
           <h4>2. Cookies e Google AdSense</h4>
