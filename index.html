@@ -404,19 +404,29 @@
     }
     .btn-compare:hover { background: var(--emerald); }
 
+    .quick-store-wrap {
+      padding-top: 2px;
+    }
+    .quick-store-label {
+      font-size: 0.71rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: block;
+    }
     .quick-store-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
     }
     .btn-store-mini {
-      padding: 7px 8px;
+      flex: 1 1 auto;
+      padding: 5px 8px;
       background: #f8fafc;
       color: var(--navy);
       border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.76rem;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.73rem;
       text-align: center;
       display: inline-block;
       transition: background 0.15s ease;
@@ -749,7 +759,7 @@
 
     <section class="editorial-box">
       <h2>Como funciona a comparação de preços no BuscaFarma?</h2>
-      <p>O <strong>BuscaFarma</strong> consulta em tempo real os catálogos públicos das principais redes de farmácias licenciadas no Brasil (como Pague Menos, Extrafarma, Drogasil, Droga Raia, Venancio e Araujo), agrupando apresentações idênticas por código de barras (EAN) e cruzando com a tabela oficial <a href="https://dukeprecisa.com.br/guia-medicamentos-cmed.html" style="color:var(--emerald);text-decoration:underline;">CMED/ANVISA</a>.</p>
+      <p>O <strong>BuscaFarma</strong> consulta em tempo real os catálogos públicos das principais redes de farmácias licenciadas no Brasil (como Pague Menos, Extrafarma, Drogaria São Paulo, Pacheco, Venancio, Catarinense, Indiana, Drogasil, Droga Raia, Araujo e Panvel), agrupando apresentações idênticas por código de barras (EAN) e cruzando com a tabela oficial <a href="https://dukeprecisa.com.br/guia-medicamentos-cmed.html" style="color:var(--emerald);text-decoration:underline;">CMED/ANVISA</a>.</p>
       <div class="editorial-cols">
         <div>
           <h3>1. Comparação em Tempo Real</h3>
@@ -836,10 +846,8 @@
         ean: "7896422505413",
         pmcBase18: 16.90,
         ofertas: [
-          { farmacia: "Drogasil", preco: 8.49, entrega: "Retire em 1h ou Frete Grátis", url: "https://www.drogasil.com.br/search?w=7896422505413" },
           { farmacia: "Pague Menos", preco: 8.99, entrega: "Entrega Rápida", url: "https://www.paguemenos.com.br/dipirona" },
-          { farmacia: "Extrafarma", preco: 9.15, entrega: "Entrega Expressa ou Retire", url: "https://www.extrafarma.com.br/dipirona" },
-          { farmacia: "Droga Raia", preco: 9.29, entrega: "Retire na Loja", url: "https://www.drogaraia.com.br/search?w=7896422505413" }
+          { farmacia: "Extrafarma", preco: 9.15, entrega: "Entrega Expressa ou Retire", url: "https://www.extrafarma.com.br/dipirona" }
         ]
       }
     ];
@@ -858,20 +866,31 @@
       return temEanValido ? String(med.ean).trim() : med.nome;
     }
 
-    function getDrogasilSearchUrl(med) {
-      return `https://www.drogasil.com.br/search?w=${encodeURIComponent(getQueryTermForMed(med))}`;
-    }
+    // Gera os links de consulta direta SOMENTE para farmácias não cobertas pelo Worker
+    // ou que não retornaram oferta para aquele medicamento específico
+    function getExternalCheckLinks(med) {
+      const q = encodeURIComponent(getQueryTermForMed(med));
+      const farmaciasPresentes = new Set(
+        (med.ofertas || []).map(o => String(o.farmacia || "").toLowerCase())
+      );
 
-    function getDrogaRaiaSearchUrl(med) {
-      return `https://www.drogaraia.com.br/search?w=${encodeURIComponent(getQueryTermForMed(med))}`;
-    }
+      const extras = [
+        { nome: "Drogasil", url: `https://www.drogasil.com.br/search?w=${q}`, cls: "drogasil" },
+        { nome: "Droga Raia", url: `https://www.drogaraia.com.br/search?w=${q}`, cls: "" },
+        { nome: "Araujo", url: `https://www.araujo.com.br/busca?q=${q}`, cls: "" },
+        { nome: "Panvel", url: `https://www.panvel.com/panvel/buscarProduto.do?termoPesquisa=${q}`, cls: "" }
+      ];
 
-    function getExtrafarmaSearchUrl(med) {
-      return `https://www.extrafarma.com.br/${encodeURIComponent(getQueryTermForMed(med))}`;
-    }
+      // Se a Extrafarma não apareceu nas ofertas reais deste medicamento, inclui o link direto dela
+      if (!farmaciasPresentes.has("extrafarma")) {
+        extras.unshift({
+          nome: "Extrafarma",
+          url: `https://www.extrafarma.com.br/${q}`,
+          cls: "extrafarma"
+        });
+      }
 
-    function getAraujoSearchUrl(med) {
-      return `https://www.araujo.com.br/busca?q=${encodeURIComponent(getQueryTermForMed(med))}`;
+      return extras.filter(item => !farmaciasPresentes.has(item.nome.toLowerCase()));
     }
 
     function getIcmsMultiplier() {
@@ -920,7 +939,7 @@
               .filter(([, info]) => (info.encontrados || 0) > 0)
               .map(([nome]) => nome);
             if (ativas.length > 0) {
-              sourcesBadge.textContent = `Redes consultadas: ${ativas.join(' • ')}`;
+              sourcesBadge.textContent = `Redes com preço ao vivo: ${ativas.join(' • ')}`;
               sourcesBadge.style.display = 'inline-block';
             }
           }
@@ -985,6 +1004,7 @@
               <a href="https://www.drogaraia.com.br/search?w=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Droga Raia ↗</a>
               <a href="https://www.drogariavenancio.com.br/busca?q=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Venancio ↗</a>
               <a href="https://www.araujo.com.br/busca?q=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Araujo ↗</a>
+              <a href="https://www.panvel.com/panvel/buscarProduto.do?termoPesquisa=${qEnc}" target="_blank" rel="noopener" class="btn-store">Buscar na Panvel ↗</a>
             </div>
           </div>`;
         return;
@@ -994,8 +1014,16 @@
       list.forEach((med) => {
         const badgeClass = med.categoria === 'Genérico' ? 'type-generico' : (med.categoria === 'Referência' ? 'type-referencia' : 'type-similar');
         const safeId = encodeURIComponent(String(med.id));
-        const drogasilUrl = getDrogasilSearchUrl(med);
-        const extrafarmaUrl = getExtrafarmaSearchUrl(med);
+        const extraLinks = getExternalCheckLinks(med).slice(0, 3);
+
+        const extraLinksHtml = extraLinks.length > 0 ? `
+          <div class="quick-store-wrap">
+            <span class="quick-store-label">Conferir também em outras redes:</span>
+            <div class="quick-store-row">
+              ${extraLinks.map(lk => `<a href="${lk.url}" target="_blank" rel="noopener nofollow" class="btn-store-mini ${lk.cls}">${lk.nome} ↗</a>`).join('')}
+            </div>
+          </div>
+        ` : '';
 
         html += `
           <article class="med-card">
@@ -1016,10 +1044,7 @@
               </div>
               <div class="card-actions">
                 <button type="button" class="btn-compare" onclick="openCompareModal('${safeId}')">Comparar ${med.ofertasAjustadas.length} ${med.ofertasAjustadas.length === 1 ? 'oferta' : 'ofertas'} →</button>
-                <div class="quick-store-row">
-                  <a href="${extrafarmaUrl}" target="_blank" rel="noopener nofollow" class="btn-store-mini extrafarma" title="Conferir na Extrafarma">Extrafarma ↗</a>
-                  <a href="${drogasilUrl}" target="_blank" rel="noopener nofollow" class="btn-store-mini" title="Conferir na Drogasil">Drogasil ↗</a>
-                </div>
+                ${extraLinksHtml}
               </div>
             </div>
           </article>
@@ -1059,10 +1084,7 @@
       const box = document.getElementById('compareTabContent');
 
       if (tab === 'offers') {
-        const extrafarmaUrl = getExtrafarmaSearchUrl(selectedMed);
-        const drogasilUrl = getDrogasilSearchUrl(selectedMed);
-        const raiaUrl = getDrogaRaiaSearchUrl(selectedMed);
-        const araujoUrl = getAraujoSearchUrl(selectedMed);
+        const extraLinks = getExternalCheckLinks(selectedMed);
 
         const ofertasHtml = selectedMed.ofertasAjustadas.map((of, i) => {
           const eco = Math.max(0, selectedMed.pmc - of.precoFinal);
@@ -1080,20 +1102,17 @@
           `;
         }).join('');
 
-        const consultaDiretaHtml = `
+        const consultaDiretaHtml = extraLinks.length > 0 ? `
           <div class="direct-check-box">
             <div>
-              <strong style="font-size:0.88rem; color:var(--navy);">Conferir disponibilidade na sua região:</strong>
-              <div style="font-size:0.78rem; color:var(--muted);">Abre o produto exato por código de barras (EAN)</div>
+              <strong style="font-size:0.88rem; color:var(--navy);">Conferir nas redes sem consulta automática:</strong>
+              <div style="font-size:0.78rem; color:var(--muted);">Abre a pesquisa direta por código de barras (EAN)</div>
             </div>
             <div class="direct-check-links">
-              <a href="${extrafarmaUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill extrafarma">Extrafarma ↗</a>
-              <a href="${drogasilUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill drogasil">Drogasil ↗</a>
-              <a href="${raiaUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill">Droga Raia ↗</a>
-              <a href="${araujoUrl}" target="_blank" rel="noopener nofollow" class="btn-direct-pill">Araujo ↗</a>
+              ${extraLinks.map(lk => `<a href="${lk.url}" target="_blank" rel="noopener nofollow" class="btn-direct-pill ${lk.cls}">${lk.nome} ↗</a>`).join('')}
             </div>
           </div>
-        `;
+        ` : '';
 
         box.innerHTML = ofertasHtml + consultaDiretaHtml;
       } else {
