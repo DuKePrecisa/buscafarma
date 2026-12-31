@@ -18,8 +18,8 @@
   <link rel="canonical" href="https://buscafarma.dukeprecisa.com.br" />
 
   <link id="favicon-svg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23091b33'/%3E%3Ccircle cx='29' cy='29' r='16' fill='none' stroke='%2310b981' stroke-width='5'/%3E%3Cline x1='41' y1='41' x2='52' y2='52' stroke='%2310b981' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M29 21v16M21 29h16' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
-  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png" />
+  <link rel="manifest" href="/manifest.json" />
 
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
 
@@ -1565,63 +1565,10 @@
       }
     }
 
-    function generateAppIconDataUrl(size) {
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-
-      ctx.fillStyle = '#091b33';
-      ctx.fillRect(0, 0, size, size);
-
-      const cx = size * 0.45;
-      const cy = size * 0.45;
-      const r = size * 0.25;
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = size * 0.08;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(cx + r * 0.72, cy + r * 0.72);
-      ctx.lineTo(size * 0.81, size * 0.81);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = size * 0.07;
-      const arm = size * 0.12;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - arm);
-      ctx.lineTo(cx, cy + arm);
-      ctx.moveTo(cx - arm, cy);
-      ctx.lineTo(cx + arm, cy);
-      ctx.stroke();
-
-      return canvas.toDataURL('image/png');
-    }
-
-    (function initPwa() {
-      document.getElementById('apple-touch-icon').href = generateAppIconDataUrl(180);
-      const manifestObj = {
-        name: "BuscaFarma — Comparador de Preços de Remédios",
-        short_name: "BuscaFarma",
-        description: "Compare preços reais de medicamentos nas farmácias online.",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#091b33",
-        theme_color: "#091b33",
-        orientation: "portrait-primary",
-        icons: [
-          { src: generateAppIconDataUrl(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
-          { src: generateAppIconDataUrl(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-    })();
-
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+     }
+    
     const installPwaBtn = document.getElementById('installPwaBtn');
     let deferredPrompt = null;
 
@@ -1727,7 +1674,7 @@
     updateFavCountBadge();
     renderQuickTags();
     searchLive("dipirona");
-        async function compartilharPagina() {
+    async function compartilharPagina() {
       const titulo = document.title || "DuKêPrecisa";
       const texto = "Compare preços de medicamentos nas principais farmácias no BuscaFarma";
       const url = window.location.href;
